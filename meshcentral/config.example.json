@@ -1,0 +1,105 @@
+{
+  "$schema": "http://info.meshcentral.com/downloads/meshcentral-config-schema.json",
+  "settings": {
+    "cert": "192.168.1.10,mesh.lab",
+    "wanonly": false,
+    "lanonly": false,
+    "sessionKey": "CHANGE_ME_random_64_chars",
+    "port": 4430,
+    "aliasPort": 443,
+    "exactPorts": false,
+    "allowFraming": true,
+    "trustedProxy": "172.18.0.10",
+    "ignoreCheckURL": true,
+    "ignoreAgentHashCheck": true,
+    "webRTC": true,
+    "wsCompression": true,
+    "agentWsCompression": true,
+    "agentPong": 300,
+    "desktopMultiplex": true,
+    "allowHighQualityDesktop": true,
+    "maxInvalidLogin": {
+      "time": 10,
+      "count": 8,
+      "coolofftime": 15
+    },
+    "autoBackup": {
+      "backupIntervalHours": 24,
+      "keepLastDaysBackup": 10
+    }
+  },
+  "domains": {
+    "": {
+      "title": "NIBM",
+      "title2": "Remote Management",
+      "minify": true,
+      "newAccounts": false,
+      "userNameIsEmail": false,
+      "allowedOrigin": true,
+      "ignoreAgentHashCheck": true,
+      "siteStyle": 3,
+      "showModernUIToggle": true,
+      "welcomeText": "NIBM campus remote management. Sign in with your staff account to reach lab devices.",
+      "footer": "NIBM Homelab · <a href='https://home.lab'>home.lab</a>",
+      "ssh": true,
+      "mstsc": true,
+      "novnc": true,
+      "deviceSearchBarServerAndClientName": true,
+      "passwordRequirements": {
+        "min": 10,
+        "upper": 1,
+        "lower": 1,
+        "numeric": 1
+      },
+      "authStrategies": {
+        "oidc": {
+          "issuer": {
+            "issuer": "https://auth.lab/application/o/meshcentral/"
+          },
+          "client": {
+            "client_id": "meshcentral",
+            "client_secret": "CHANGE_ME_from_authentik_provider",
+            "redirect_uri": "https://mesh.lab/auth-oidc-callback"
+          },
+          "custom": {
+            "scope": [
+              "openid",
+              "profile",
+              "email"
+            ],
+            "buttonText": "Sign in with NIBM account"
+          },
+          "groups": {
+            "required": [
+              "homelab-admins"
+            ],
+            "siteadmin": [
+              "homelab-admins"
+            ],
+            "claim": "groups"
+          },
+          "newAccounts": true
+        }
+      },
+      "customFiles": {
+        "nibm": {
+          "css": [
+            "nibm.css"
+          ],
+          "js": [
+            "nibm.js"
+          ],
+          "scope": [
+            "default3",
+            "login2",
+            "message2",
+            "error4042",
+            "download2",
+            "terms"
+          ]
+        }
+      },
+      "nightMode": 0
+    }
+  }
+}

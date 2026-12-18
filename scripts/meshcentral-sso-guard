@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# After boot, MeshCentral can start before Authentik, fail OIDC discovery and disable SSO.
+# Wait for Authentik to be healthy, then restart MeshCentral only if that happened. Managed by Claude.
+for i in $(seq 1 60); do
+  [ "$(docker inspect -f '{{.State.Health.Status}}' authentik-server 2>/dev/null)" = healthy ] && break
+  sleep 5
+done
+start=$(docker inspect -f '{{.State.StartedAt}}' meshcentral) || exit 0
+if docker logs --since "$start" meshcentral 2>&1 | grep -q "OIDC has been disabled"; then
+  docker restart meshcentral >/dev/null
+  echo "$(date -u '+%F %H:%M') meshcentral-sso-guard: SSO was disabled at boot, restarted meshcentral" >> /opt/homelab/docs/log.md
+fi
