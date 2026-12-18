@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>NIBM / Homelab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0a0a'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23ededed'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css?v=6">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to services</a>
+
+  <header class="bar" role="banner">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>NIBM</strong><span class="slash">/</span><span id="brand-sub">HOMELAB</span></span>
+    </div>
+
+    <div class="search">
+      <label for="q" class="sr-only">Search services</label>
+      <input id="q" type="search" placeholder="Search services" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+
+    <div class="clock mono" id="clock" aria-label="Local time">--:--</div>
+  </header>
+
+  <section class="hero" aria-label="Welcome">
+    <div class="hero-main">
+      <h1><span id="greet">Welcome</span><span class="dot">.</span></h1>
+      <p class="tagline mono" id="tagline"></p>
+    </div>
+    <p class="hero-status mono" id="hero-status">Checking services…</p>
+  </section>
+
+  <section class="telemetry" id="telemetry" aria-label="Host telemetry" hidden>
+    <div class="cell" data-k="cpu"><span class="lbl">CPU</span><span class="val mono">--</span><span class="meter"><i></i></span></div>
+    <div class="cell" data-k="mem"><span class="lbl">MEMORY</span><span class="val mono">--</span><span class="meter"><i></i></span></div>
+    <div class="cell" data-k="disk"><span class="lbl">DISK</span><span class="val mono">--</span><span class="meter"><i></i></span></div>
+    <div class="cell" data-k="load"><span class="lbl">LOAD 1/5/15</span><span class="val mono">--</span></div>
+    <div class="cell" data-k="uptime"><span class="lbl">UPTIME</span><span class="val mono">--</span></div>
+    <div class="cell" data-k="zt"><span class="lbl">ZEROTIER</span><span class="val mono">--</span></div>
+    <div class="cell" data-k="svc"><span class="lbl">SERVICES</span><span class="val mono">--</span></div>
+  </section>
+
+  <main id="main">
+    <div id="sections"></div>
+    <p class="empty mono" id="empty" hidden>No service matches “<span id="empty-q"></span>”.</p>
+  </main>
+
+  <footer class="foot mono">
+    <span id="foot-links"></span>
+    <span class="foot-meta">Status <span id="updated">—</span></span>
+  </footer>
+
+  <script src="/app.js?v=7" defer></script>
+</body>
+</html>

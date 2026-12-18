@@ -69,7 +69,9 @@ flowchart LR
 docker-compose.yml          all services (pinned images, data under /opt/homelab/<svc>)
 authentik/blueprints/       identity as code: groups, flows, policies, gates
 npm/                        proxy generator + Lua (Qdrant key page, identity guard)
-homepage/ homepage-student/ dashboards (shared "Graphite Aurora" theme)
+dashboard/                  home.lab: static role-based dashboard (nginx) + live status collector
+homepage/ homepage-student/ earlier Homepage dashboards (shared "Graphite Aurora" theme)
+meshcentral/                mesh.lab: NIBM theme (web/) and config example
 host/                       firewall, SSH hardening, sysctl, systemd units
 scripts/                    backup, account sync, PKI, Qdrant tokens, e2e tests
 docs/                       guides and security log

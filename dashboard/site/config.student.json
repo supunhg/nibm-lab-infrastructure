@@ -1,0 +1,113 @@
+{
+  "subtitle": "CAMPUS",
+  "sections": [
+    {
+      "title": "Productivity",
+      "items": [
+        {
+          "id": "stirling",
+          "glyph": "SP",
+          "name": "Stirling PDF",
+          "desc": "Merge, split, convert PDFs",
+          "href": "https://pdf.lab",
+          "accent": "#e23c3c"
+        },
+        {
+          "id": "forgejo",
+          "glyph": "FG",
+          "name": "Forgejo",
+          "desc": "Git hosting for projects",
+          "href": "https://git.lab",
+          "accent": "#ff6600"
+        },
+        {
+          "id": "n8n",
+          "glyph": "N8",
+          "name": "n8n",
+          "desc": "Workflow automation",
+          "href": "https://n8n.lab",
+          "accent": "#ea4b71"
+        }
+      ]
+    },
+    {
+      "title": "Research & AI",
+      "items": [
+        {
+          "id": "qdrant",
+          "glyph": "QD",
+          "name": "Qdrant",
+          "desc": "Vector database console",
+          "href": "https://qdrant.lab/dashboard",
+          "host": "qdrant.lab",
+          "accent": "#dc244c"
+        },
+        {
+          "id": "qdranttoken",
+          "glyph": "KY",
+          "name": "Qdrant API key",
+          "desc": "Your personal access token",
+          "href": "https://qdrant.lab/my-token",
+          "host": "qdrant.lab/my-token",
+          "accent": "#fbbf24"
+        }
+      ]
+    },
+    {
+      "title": "Community",
+      "items": [
+        {
+          "id": "forum",
+          "glyph": "FR",
+          "name": "Student Forum",
+          "desc": "Ask, share, discuss",
+          "href": "https://forum.lab",
+          "accent": "#e7672e"
+        },
+        {
+          "id": "jellyfin",
+          "glyph": "JF",
+          "name": "Jellyfin",
+          "desc": "Media streaming",
+          "href": "https://jellyfin.lab",
+          "accent": "#aa5cc3"
+        }
+      ]
+    },
+    {
+      "title": "Network Utilities",
+      "items": [
+        {
+          "id": "tools",
+          "glyph": "IT",
+          "name": "IT-Tools",
+          "desc": "Encoders, converters, generators",
+          "href": "https://tools.lab",
+          "accent": "#18a058"
+        },
+        {
+          "id": "speed",
+          "glyph": "ST",
+          "name": "Speedtest",
+          "desc": "Campus bandwidth history",
+          "href": "https://speed.lab",
+          "accent": "#fbbf24"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Student guide",
+      "href": "/guide"
+    },
+    {
+      "label": "Root CA",
+      "href": "/nibm-ca.crt"
+    },
+    {
+      "label": "Sign out",
+      "href": "/outpost.goauthentik.io/sign_out"
+    }
+  ]
+}

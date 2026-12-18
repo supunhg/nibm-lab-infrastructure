@@ -1,0 +1,13 @@
+[Unit]
+Description=Re-enable MeshCentral SSO if it started before Authentik
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 30
+ExecStart=/usr/local/sbin/meshcentral-sso-guard
+TimeoutStartSec=420
+
+[Install]
+WantedBy=multi-user.target

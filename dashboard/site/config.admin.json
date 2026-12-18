@@ -1,0 +1,214 @@
+{
+  "subtitle": "HOMELAB / ADMIN",
+  "sections": [
+    {
+      "title": "Infrastructure",
+      "items": [
+        {
+          "id": "authentik",
+          "glyph": "AU",
+          "name": "Authentik",
+          "desc": "Single sign-on & identity",
+          "href": "https://auth.lab",
+          "accent": "#fd4b2d"
+        },
+        {
+          "id": "npm",
+          "glyph": "NP",
+          "name": "Proxy Manager",
+          "desc": "Nginx reverse proxy & TLS",
+          "href": "https://proxy.lab",
+          "accent": "#f15833"
+        },
+        {
+          "id": "adguard",
+          "glyph": "DN",
+          "name": "AdGuard Home",
+          "desc": "DNS filtering & *.lab resolver",
+          "href": "https://dns.lab",
+          "accent": "#68bc71"
+        },
+        {
+          "id": "mesh",
+          "glyph": "ME",
+          "name": "MeshCentral",
+          "desc": "Remote device management",
+          "href": "https://mesh.lab",
+          "accent": "#3b82f6"
+        },
+        {
+          "id": "portainer",
+          "glyph": "PT",
+          "name": "Portainer",
+          "desc": "Container management",
+          "href": "https://portainer.lab",
+          "accent": "#13bef9"
+        },
+        {
+          "id": "kuma",
+          "glyph": "UK",
+          "name": "Uptime Kuma",
+          "desc": "Service health & alerting",
+          "href": "https://status.lab",
+          "accent": "#5cdd8b"
+        },
+        {
+          "id": "beszel",
+          "glyph": "BZ",
+          "name": "Beszel",
+          "desc": "Host & container telemetry",
+          "href": "https://metrics.lab",
+          "accent": "#e5e5e5"
+        },
+        {
+          "id": "esxi",
+          "glyph": "EX",
+          "name": "VMware ESXi",
+          "desc": "Hypervisor · PowerEdge",
+          "href": "https://192.168.1.5",
+          "host": "esxi · 192.168.1.5",
+          "accent": "#78be20"
+        },
+        {
+          "id": "nas",
+          "glyph": "NS",
+          "name": "Synology NAS",
+          "desc": "Media & file storage",
+          "href": "https://onlynas.lab",
+          "accent": "#4a90e2"
+        }
+      ]
+    },
+    {
+      "title": "Productivity",
+      "items": [
+        {
+          "id": "stirling",
+          "glyph": "SP",
+          "name": "Stirling PDF",
+          "desc": "PDF toolkit",
+          "href": "https://pdf.lab",
+          "accent": "#e23c3c"
+        },
+        {
+          "id": "forgejo",
+          "glyph": "FG",
+          "name": "Forgejo",
+          "desc": "Git hosting",
+          "href": "https://git.lab",
+          "accent": "#ff6600"
+        },
+        {
+          "id": "n8n",
+          "glyph": "N8",
+          "name": "n8n",
+          "desc": "Workflow automation",
+          "href": "https://n8n.lab",
+          "accent": "#ea4b71"
+        },
+        {
+          "id": "qdrant",
+          "glyph": "QD",
+          "name": "Qdrant",
+          "desc": "Vector database console",
+          "href": "https://qdrant.lab/dashboard",
+          "host": "qdrant.lab",
+          "accent": "#dc244c"
+        }
+      ]
+    },
+    {
+      "title": "Community",
+      "items": [
+        {
+          "id": "forum",
+          "glyph": "FR",
+          "name": "Student Forum",
+          "desc": "Flarum discussion board",
+          "href": "https://forum.lab",
+          "accent": "#e7672e"
+        },
+        {
+          "id": "minecraft",
+          "glyph": "MC",
+          "name": "Minecraft",
+          "desc": "NIBM World · Fabric · click to copy address",
+          "host": "crafty.lab:25565",
+          "copy": "crafty.lab:25565",
+          "accent": "#70b237"
+        },
+        {
+          "id": "crafty",
+          "glyph": "CR",
+          "name": "Crafty Controller",
+          "desc": "Minecraft server control panel",
+          "href": "https://crafty.lab",
+          "accent": "#a78bfa"
+        },
+        {
+          "id": "jellyfin",
+          "glyph": "JF",
+          "name": "Jellyfin",
+          "desc": "Media streaming",
+          "href": "https://jellyfin.lab",
+          "accent": "#aa5cc3"
+        }
+      ]
+    },
+    {
+      "title": "Network Utilities",
+      "items": [
+        {
+          "id": "speed",
+          "glyph": "ST",
+          "name": "Speedtest Tracker",
+          "desc": "Bandwidth history",
+          "href": "https://speed.lab",
+          "accent": "#fbbf24"
+        },
+        {
+          "id": "tools",
+          "glyph": "IT",
+          "name": "IT-Tools",
+          "desc": "Encoders, converters, generators",
+          "href": "https://tools.lab",
+          "accent": "#18a058"
+        },
+        {
+          "id": "dozzle",
+          "glyph": "DZ",
+          "name": "Dozzle",
+          "desc": "Live container logs",
+          "href": "https://logs.lab",
+          "accent": "#f7c948"
+        },
+        {
+          "id": "ntfy",
+          "glyph": "NT",
+          "name": "ntfy",
+          "desc": "Push notifications",
+          "href": "https://ntfy.lab",
+          "accent": "#338574"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Admin guide",
+      "href": "/admin-guide"
+    },
+    {
+      "label": "Student guide",
+      "href": "/guide"
+    },
+    {
+      "label": "Root CA",
+      "href": "/nibm-ca.crt"
+    },
+    {
+      "label": "Sign out",
+      "href": "/outpost.goauthentik.io/sign_out"
+    }
+  ]
+}
