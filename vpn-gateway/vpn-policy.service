@@ -1,0 +1,12 @@
+[Unit]
+Description=NIBM VPN gateway routing policy + kill-switch
+After=network-online.target docker.service netfilter-persistent.service
+Wants=network-online.target
+Before=wg-quick@proton.service squid.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/homelab/vpn-gateway/policy.sh up
+ExecStop=/opt/homelab/vpn-gateway/policy.sh down
+[Install]
+WantedBy=multi-user.target
