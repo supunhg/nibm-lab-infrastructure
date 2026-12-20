@@ -1,0 +1,4 @@
+# Machines allowed to use Proton (the proxy on :3128 and routing through this server).
+# One IP or CIDR per line; # starts a comment. WireGuard "lan" clients (10.99.0.0/24) are always allowed.
+# After editing run:  sudo /opt/homelab/vpn-gateway/policy.sh up
+192.168.1.50      # example: owner PC

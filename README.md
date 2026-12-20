@@ -73,6 +73,7 @@ dashboard/                  home.lab: static role-based dashboard (nginx) + live
 homepage/ homepage-student/ earlier Homepage dashboards (shared "Graphite Aurora" theme)
 meshcentral/                mesh.lab: NIBM theme (web/) and config example
 host/                       firewall, SSH hardening, sysctl, systemd units
+vpn-gateway/                owner-only Proton exit: proxy + routing allowlist, kill-switch, watchdog
 scripts/                    backup, account sync, PKI, Qdrant tokens, e2e tests
 docs/                       guides and security log
 ```

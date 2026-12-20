@@ -1,0 +1,6 @@
+[Unit]
+Description=Proton tunnel watchdog
+After=wg-quick@proton.service
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/vpn-gateway/watchdog.sh
