@@ -96,6 +96,7 @@ services:
       - AUTHENTIK_WEB__WORKERS=2
       - NTFY_AUTH_PARAM=${NTFY_AUTH_PARAM} # read by the homelab blueprint (!Env)
       - NTFY_PUBLISH_TOKEN=${NTFY_PUBLISH_TOKEN} # qdrant access-request alerts
+      - MESHCENTRAL_OIDC_SECRET=${MESHCENTRAL_OIDC_SECRET} # read by the meshcentral blueprint (!Env)
       - QDRANT_API_KEY=${QDRANT_API_KEY} # signs per-user Qdrant JWTs (homelab-qdrant-jwt mapping)
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - TZ=Asia/Colombo

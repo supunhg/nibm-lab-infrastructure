@@ -29,6 +29,9 @@ AUTHENTIK_DB_PASSWORD=$(hex)
 AUTHENTIK_BOOTSTRAP_PASSWORD=$(hex 12)
 AUTHENTIK_BOOTSTRAP_TOKEN=$(hex 32)
 
+# meshcentral single sign-on: same value as client_secret in meshcentral/data/config.json
+MESHCENTRAL_OIDC_SECRET=$(hex 32)
+
 # qdrant master key (signs per-user JWTs too)
 QDRANT_API_KEY=$(hex 32)
 

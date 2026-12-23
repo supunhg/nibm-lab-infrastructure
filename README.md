@@ -71,7 +71,7 @@ authentik/blueprints/       identity as code: groups, flows, policies, gates
 npm/                        proxy generator + Lua (Qdrant key page, identity guard)
 dashboard/                  home.lab: static role-based dashboard (nginx) + live status collector
 homepage/ homepage-student/ earlier Homepage dashboards (shared "Graphite Aurora" theme)
-meshcentral/                mesh.lab: NIBM theme (web/) and config example
+meshcentral/                mesh.lab: NIBM theme (web/), config example, rebuild guide (README.md)
 host/                       firewall, SSH hardening, sysctl, systemd units
 scripts/                    backup, account sync, PKI, Qdrant tokens, e2e tests
 docs/                       guides and security log
