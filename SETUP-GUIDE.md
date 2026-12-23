@@ -55,6 +55,7 @@ AdGuard Home first-run: `http://<server>:3000`. Then *Filters → DNS rewrites*:
 
 - Certificates: `scripts/pki-issue.sh` creates a name-constrained root CA (only `.lab` + your private ranges) and a per-host certificate; install `ca.crt` on client devices. (A bare `*.lab` wildcard is never trusted by browsers because `.lab` is a public TLD.)
 - Proxy hosts are **generated**, not clicked: `bash npm/gen-npm.sh npm/data/nginx/proxy_host && docker exec nginx-proxy-manager nginx -s reload`. Copy `npm/*.lua` to `npm/data/nginx/custom/`.
+- A name on the internet never goes directly into `proxy_pass`: nginx then refuses to start while the internet is down, and every `.lab` site is gone. Put it in a variable with a `resolver`, as in `npm/textures.conf` (Minecraft skins; copy it to `npm/data/nginx/proxy_host/` if you run the game server).
 
 ## 7. Identity (Authentik)
 
