@@ -42,8 +42,8 @@
       "welcomeText": "NIBM campus remote management. Sign in with your staff account to reach lab devices.",
       "footer": "NIBM Homelab · <a href='https://home.lab'>home.lab</a>",
       "ssh": true,
-      "mstsc": true,
-      "novnc": true,
+      "mstsc": false,
+      "novnc": false,
       "deviceSearchBarServerAndClientName": true,
       "passwordRequirements": {
         "min": 10,

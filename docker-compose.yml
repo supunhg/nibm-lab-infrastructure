@@ -246,7 +246,7 @@ services:
   # ---------- Remote management ----------
   meshcentral:
     <<: *defaults
-    image: ghcr.io/ylianst/meshcentral:1.3.1-mongodb
+    image: ghcr.io/supunhg/meshcentral:1.3.3-1 # own fork: github.com/supunhg/MeshCentral, branch nibm
     container_name: meshcentral
     depends_on:
       authentik-server:
@@ -264,7 +264,7 @@ services:
       - /opt/homelab/meshcentral/data:/opt/meshcentral/meshcentral-data # config: meshcentral/config.example.json
       - /opt/homelab/meshcentral/user_files:/opt/meshcentral/meshcentral-files
       - /opt/homelab/meshcentral/backups:/opt/meshcentral/meshcentral-backups
-      - /opt/homelab/meshcentral/web:/opt/meshcentral/meshcentral-web # NIBM theme: meshcentral/web
+      - /opt/homelab/meshcentral/web:/opt/meshcentral/meshcentral-web # normally empty; a file in public/ here wins over the one in the image
 
   # ---------- Applications ----------
   vaultwarden:

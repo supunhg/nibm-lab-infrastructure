@@ -1,12 +1,12 @@
 # MeshCentral: rebuild it somewhere else
 
-This is the official [MeshCentral](https://github.com/Ylianst/MeshCentral) image, **not a fork**. Everything that makes it ours is configuration and a theme on top, and it is all in this repository. Updates come from the image tag in `docker-compose.yml`.
+The program is our own fork, [supunhg/MeshCentral](https://github.com/supunhg/MeshCentral) (branch `nibm`): an official release plus the campus look and a self-contained image. This folder holds how it is **run**: settings, sign-on, proxy, backup.
 
 | Piece | File |
 |---|---|
 | Service, version, volumes | `docker-compose.yml` → `meshcentral` |
 | Settings | `meshcentral/config.example.json` |
-| Theme (logo, colours, font, sign-on button) | `meshcentral/web/` |
+| Program, look (logo, colours, font, icons), image build | the fork, explained in its `NIBM.md` |
 | Single sign-on (Authentik) | `authentik/blueprints/meshcentral.yaml` |
 | Reverse proxy | `npm/gen-npm.sh` → `mesh.lab` |
 | Sign-on repair after a reboot | `scripts/meshcentral-sso-guard`, `host/systemd/meshcentral-sso-guard.service` |
@@ -30,7 +30,7 @@ This is the official [MeshCentral](https://github.com/Ylianst/MeshCentral) image
    - `trustedProxy`: the address of the proxy container; the same address belongs in `extra_hosts` of the service
    - `title`, `welcomeText`, `footer`, and every `mesh.lab`, `auth.lab`, `home.lab`
 4. No Authentik there? Delete the whole `authStrategies` block, and `depends_on`, `extra_hosts` and `NODE_EXTRA_CA_CERTS` of the service.
-5. `docker compose up -d meshcentral`. The first start of every new container needs **internet**: it downloads two modules (`ssh2`, `image-size`). Without it, it waits at "Installing modules".
+5. `docker compose up -d meshcentral`. The fork's image has every module inside, so no internet is needed. (The official image downloads modules at the first start, and waits at "Installing modules" without internet.)
 6. First administrator. Type the password when asked, so that it does not end up in the shell history:
    ```bash
    docker compose stop meshcentral
@@ -62,14 +62,15 @@ One device group per lab. Rights go to **user groups**, never to single people.
 | Instructors | remote control, wake, reset and off, chat. **No terminal, files or remote commands** | lecturers |
 
 - Remote control plus terminal, files or commands means **full control of the PC** as SYSTEM. Give it to IT only.
-- Device group → Features → **Sync server device name to hostname**: a renamed PC gets its new name here too.
-- Device group → User consent → **Notify user** and the privacy bar: people see that somebody is looking.
+- Device group → Features → **Sync server device name to hostname**: a renamed PC gets its new name here too. Leave it off for a group where several PCs have the same Windows name.
+- `mstsc` and `novnc` are off in `config.example.json`: those links only work on devices with Remote Desktop or a VNC server.
+- Device group → User consent decides whether people see that somebody is looking. Agree on that with the institution, and tell people in general terms (sign-in notice, lab rules).
 - One account per person, with two-factor sign-in. No shared lab accounts.
 
 ## Update
 
 1. Read the [release notes](https://github.com/Ylianst/MeshCentral/releases), and wait a few days after a release.
 2. Copy the newest zip from `meshcentral/backups` to another machine.
-3. Change the tag in `docker-compose.yml`, then `docker compose pull meshcentral && docker compose up -d meshcentral`.
+3. Build the new image in the fork (`NIBM.md` there), change the tag in `docker-compose.yml`, then `docker compose pull meshcentral && docker compose up -d meshcentral`.
 4. Check: sign-on button, one remote desktop, number of connected devices. The agents update themselves.
 5. Wrong? Put the old tag back **and** restore the zip.
