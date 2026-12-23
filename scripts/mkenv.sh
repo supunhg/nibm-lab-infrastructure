@@ -7,7 +7,7 @@ hex() { openssl rand -hex "${1:-24}"; }
 alnum() { python3 -c "import secrets,string,sys;print(''.join(secrets.choice(string.ascii_lowercase+string.digits) for _ in range(int(sys.argv[1]))))" "$1"; }
 
 NTFY_ADMIN_PASSWORD=$(hex 12)
-NTFY_HASH=$(printf '%s\n%s\n' "$NTFY_ADMIN_PASSWORD" "$NTFY_ADMIN_PASSWORD" | docker run --rm -i binwiederhier/ntfy:v2.35.0 user hash 2>&1 | grep -o '\$2[ab]\$[^ ]*' | tail -1)
+NTFY_HASH=$(printf '%s\n%s\n' "$NTFY_ADMIN_PASSWORD" "$NTFY_ADMIN_PASSWORD" | docker run --rm -i binwiederhier/ntfy:v2.38.0 user hash 2>&1 | grep -o '\$2[ab]\$[^ ]*' | tail -1)
 case "$NTFY_HASH" in '$2'*) ;; *) echo "ntfy hash failed: $NTFY_HASH" >&2; exit 1;; esac
 NTFY_TOKEN="tk_$(alnum 29)"
 NTFY_AUTH_PARAM=$(printf 'Bearer %s' "$NTFY_TOKEN" | base64 -w0 | tr '+/' '-_' | tr -d '=')
