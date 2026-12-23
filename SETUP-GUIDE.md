@@ -59,6 +59,7 @@ AdGuard Home first-run: `http://<server>:3000`. Then *Filters → DNS rewrites*:
 ## 7. Identity (Authentik)
 
 - `authentik/blueprints/homelab.yaml` is mounted into Authentik and applied automatically: groups, the approval-gated registration flow (index-number usernames, unique email), the Qdrant tiers and request flow, forward-auth apps for the dashboard, consoles, forum, Forgejo sign-up and Qdrant.
+- `authentik/blueprints/meshcentral.yaml` adds single sign-on for MeshCentral. The rest of MeshCentral: `meshcentral/README.md`.
 - After the first apply: `docker restart authentik-server` (the embedded outpost loads the providers).
 - Create your admin: `docker exec authentik-worker ak create_recovery_key 60 <your-admin>` → open the link → set password + TOTP.
 
