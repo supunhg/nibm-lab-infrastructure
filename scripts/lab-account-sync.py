@@ -5,9 +5,10 @@ Every 2 minutes (lab-account-sync.timer):
   Forum (Flarum)   unconfirmed account whose username+email match an active lab member  -> confirmed
                    (disabled lab members can't reach forum.lab at all: it is behind Authentik)
   Git (Forgejo)    inactive account matching an active lab member                       -> activated
-                   student account (co...-NNN) whose lab account is disabled/deleted    -> login prohibited
+                   account of a student, instructor or other lab member whose lab account is
+                   disabled or in no member group any more (students: also deleted)     -> login prohibited
                    ...and re-allowed when the lab account is active again
-Admin and non-student accounts are never touched. Changes are pushed to ntfy (homelab-auth).
+Administrators of Forgejo are activated, but never suspended. Changes are pushed to ntfy (homelab-auth).
 
 Supun Hewagamage · github.com/supunhg
 """
@@ -16,7 +17,7 @@ import json, os, re, subprocess, urllib.request
 ENV = dict(l.strip().split("=", 1) for l in open("/opt/homelab/.env") if "=" in l and not l.startswith("#"))
 AK = "http://127.0.0.1:9100/api/v3"
 STUDENT = re.compile(r"co[a-z0-9]+-[0-9]{3}")
-MEMBER_GROUPS = {"students", "homelab-admins"}
+MEMBER_GROUPS = {"students", "instructors", "homelab-admins"}
 
 
 def ak_users():
@@ -64,14 +65,12 @@ def main():
 
     for name, email, active, prohibited, admin in forgejo(
             'select lower_name, lower(email), is_active, prohibit_login, is_admin from "user" where type = 0;'):
-        if admin == "t":
-            continue
         m = members.get(name)
         ok = bool(m and m["active"] and m["email"] == email)
         if active == "f" and ok:
             forgejo(f'update "user" set is_active = true where lower_name = {q(name)};')
             changes.append(f"git: activated {name}")
-        if STUDENT.fullmatch(name):
+        if admin != "t" and (m or STUDENT.fullmatch(name)):
             if ok and prohibited == "t":
                 forgejo(f'update "user" set prohibit_login = false where lower_name = {q(name)};')
                 changes.append(f"git: re-enabled {name}")

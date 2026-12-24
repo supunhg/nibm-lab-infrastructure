@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
-# Single sign-on for Vaultwarden (vault.lab), homelab-admins only. Applied automatically; manual: docker exec authentik-worker ak apply_blueprint /blueprints/custom/vaultwarden.yaml
+# Single sign-on for Vaultwarden (vault.lab): homelab-admins, and instructors (bound in instructors.yaml). Applied automatically; manual: docker exec authentik-worker ak apply_blueprint /blueprints/custom/vaultwarden.yaml
 # The secret comes from VAULTWARDEN_OIDC_SECRET in .env; docker-compose.yml gives the same value to Vaultwarden.
 # "state: created" = made when missing, never changed afterwards, so an existing provider keeps its secret.
 version: 1
@@ -13,7 +13,7 @@ entries:
     state: created
     identifiers: { name: homelab-admins }
   # Vaultwarden refuses addresses that are not marked as verified, and Authentik always answers "not verified".
-  # Safe here: only homelab-admins get this far, and an admin made or approved each of those accounts.
+  # Safe here: an admin made or invited each of these accounts, an address belongs to one account, and nobody can change their own.
   - model: authentik_providers_oauth2.scopemapping
     id: scope-email-verified
     state: created

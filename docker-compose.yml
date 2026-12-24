@@ -439,13 +439,21 @@ services:
       - FORGEJO__repository__upload__FILE_MAX_SIZE=50
       - FORGEJO__openid__ENABLE_OPENID_SIGNIN=false
       - FORGEJO__openid__ENABLE_OPENID_SIGNUP=false
+      # Sign in with the NIBM lab account: homelab-admins only (authentik/blueprints/forgejo.yaml, login source NIBM-lab-account).
+      # An existing Forgejo account with the same name or address is linked by itself; new ones are made at the first sign-in.
+      - FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION=true
+      - FORGEJO__oauth2_client__ACCOUNT_LINKING=auto
+      - FORGEJO__oauth2_client__USERNAME=nickname
       - FORGEJO__mailer__ENABLED=false
       - FORGEJO__actions__ENABLED=false
       - FORGEJO__cron.update_checker__ENABLED=false
       - FORGEJO__log__LEVEL=Warn
       - TZ=Asia/Colombo
+    extra_hosts:
+      - "auth.lab:172.18.0.10" # Authentik via the proxy
     volumes:
       - /opt/homelab/forgejo/data:/data
+      - /opt/homelab/npm/data/custom_ssl/nibm-root-ca.crt:/etc/ssl/certs/nibm-root-ca.crt:ro # trust auth.lab
     depends_on:
       forgejo-db:
         condition: service_healthy

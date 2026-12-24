@@ -5,6 +5,15 @@
       "title": "Infrastructure",
       "items": [
         {
+          "id": "wiki",
+          "glyph": "WK",
+          "name": "Campus wiki",
+          "desc": "How everything works, step by step",
+          "href": "https://home.lab/wiki/",
+          "host": "home.lab/wiki",
+          "accent": "#51a2ff"
+        },
+        {
           "id": "authentik",
           "glyph": "AU",
           "name": "Authentik",
@@ -16,7 +25,7 @@
           "id": "vault",
           "glyph": "VW",
           "name": "Vaultwarden",
-          "desc": "Passwords of the lab admins",
+          "desc": "Shared passwords",
           "href": "https://vault.lab",
           "accent": "#60a5fa"
         },
@@ -195,12 +204,16 @@
   ],
   "links": [
     {
-      "label": "Admin guide",
-      "href": "/admin-guide"
+      "label": "Campus wiki",
+      "href": "/wiki/"
     },
     {
       "label": "Student guide",
       "href": "/guide"
+    },
+    {
+      "label": "Instructor guide",
+      "href": "/instructor-guide"
     },
     {
       "label": "Root CA",
