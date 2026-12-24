@@ -246,7 +246,7 @@ services:
   # ---------- Remote management ----------
   meshcentral:
     <<: *defaults
-    image: ghcr.io/supunhg/meshcentral:1.3.3-3 # own fork: github.com/supunhg/MeshCentral, branch nibm
+    image: ghcr.io/supunhg/meshcentral:1.3.3-4 # own fork: github.com/supunhg/MeshCentral, branch nibm
     container_name: meshcentral
     depends_on:
       authentik-server:
