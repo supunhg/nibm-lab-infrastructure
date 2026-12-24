@@ -12,7 +12,12 @@ case "$NTFY_HASH" in '$2'*) ;; *) echo "ntfy hash failed: $NTFY_HASH" >&2; exit 
 NTFY_TOKEN="tk_$(alnum 29)"
 NTFY_AUTH_PARAM=$(printf 'Bearer %s' "$NTFY_TOKEN" | base64 -w0 | tr '+/' '-_' | tr -d '=')
 
+VAULTWARDEN_ADMIN_PLAIN=$(hex 24)
+VAULTWARDEN_ADMIN_HASH=$(printf %s "$VAULTWARDEN_ADMIN_PLAIN" | docker run --rm -i --entrypoint python ghcr.io/goauthentik/server:2026.8.7 -c "import sys;from argon2 import PasswordHasher;print(PasswordHasher(time_cost=3,memory_cost=65540,parallelism=4).hash(sys.stdin.read()))")
+case "$VAULTWARDEN_ADMIN_HASH" in '$argon2id$'*) ;; *) echo "vaultwarden hash failed" >&2; exit 1;; esac
+
 umask 077
+printf '%s\n' "$VAULTWARDEN_ADMIN_PLAIN" | sudo tee /root/.vaultwarden-admin-token >/dev/null && sudo chmod 600 /root/.vaultwarden-admin-token
 cat > "$ENV" <<EOF
 # /opt/homelab/.env - secrets for docker-compose.yml. chmod 600. Never commit.
 ADMIN_EMAIL=admin@example.com
@@ -31,6 +36,10 @@ AUTHENTIK_BOOTSTRAP_TOKEN=$(hex 32)
 
 # meshcentral single sign-on: same value as client_secret in meshcentral/data/config.json
 MESHCENTRAL_OIDC_SECRET=$(hex 32)
+
+# vaultwarden: single sign-on secret, and the hash of the /admin token (the token itself: /root/.vaultwarden-admin-token)
+VAULTWARDEN_OIDC_SECRET=$(hex 32)
+VAULTWARDEN_ADMIN_TOKEN='$VAULTWARDEN_ADMIN_HASH'
 
 # qdrant master key (signs per-user JWTs too)
 QDRANT_API_KEY=$(hex 32)

@@ -27,7 +27,7 @@ qdranttoken qdrant              6333  s
 forum       flarum              8000  s
 minecraft   crafty_controller   25565 a
 crafty      crafty_controller   8443  a
-jellyfin    jellyfin            8096  s
+vault       vaultwarden         80    a
 speed       speedtest-tracker   80    s
 tools       it-tools            80    s
 dozzle      dozzle              8080  a

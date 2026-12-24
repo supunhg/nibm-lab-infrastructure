@@ -13,6 +13,14 @@
           "accent": "#fd4b2d"
         },
         {
+          "id": "vault",
+          "glyph": "VW",
+          "name": "Vaultwarden",
+          "desc": "Passwords of the lab admins",
+          "href": "https://vault.lab",
+          "accent": "#60a5fa"
+        },
+        {
           "id": "npm",
           "glyph": "NP",
           "name": "Proxy Manager",
@@ -144,14 +152,6 @@
           "desc": "Minecraft server control panel",
           "href": "https://crafty.lab",
           "accent": "#a78bfa"
-        },
-        {
-          "id": "jellyfin",
-          "glyph": "JF",
-          "name": "Jellyfin",
-          "desc": "Media streaming",
-          "href": "https://jellyfin.lab",
-          "accent": "#aa5cc3"
         }
       ]
     },

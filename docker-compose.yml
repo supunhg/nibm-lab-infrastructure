@@ -97,6 +97,7 @@ services:
       - NTFY_AUTH_PARAM=${NTFY_AUTH_PARAM} # read by the homelab blueprint (!Env)
       - NTFY_PUBLISH_TOKEN=${NTFY_PUBLISH_TOKEN} # qdrant access-request alerts
       - MESHCENTRAL_OIDC_SECRET=${MESHCENTRAL_OIDC_SECRET} # read by the meshcentral blueprint (!Env)
+      - VAULTWARDEN_OIDC_SECRET=${VAULTWARDEN_OIDC_SECRET} # read by the vaultwarden blueprint (!Env)
       - QDRANT_API_KEY=${QDRANT_API_KEY} # signs per-user Qdrant JWTs (homelab-qdrant-jwt mapping)
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - TZ=Asia/Colombo
@@ -269,21 +270,32 @@ services:
   # ---------- Applications ----------
   vaultwarden:
     <<: *defaults
-    image: vaultwarden/server:1.37.4
+    image: vaultwarden/server:1.38.0
     container_name: vaultwarden
-    ports:
-      - '8088:80/tcp'
+    # Passwords of the lab admins. No host port on purpose: only the proxy (vault.lab) reaches it.
     environment:
       - DOMAIN=https://vault.lab
       - SIGNUPS_ALLOWED=false
       - INVITATIONS_ALLOWED=true
-      - DISABLE_ADMIN_TOKEN=true # /admin is gated by Authentik (homelab-admins) at vault.lab; direct :8088 is ZeroTier/admin-PC only
+      # Sign-in only through Authentik, group homelab-admins (authentik/blueprints/vaultwarden.yaml).
+      # Authentik broken? Set SSO_ONLY=false for the moment: email + master password works again.
+      - SSO_ENABLED=true
+      - SSO_ONLY=true
+      - SSO_AUTHORITY=https://auth.lab/application/o/vaultwarden/
+      - SSO_CLIENT_ID=vaultwarden
+      - SSO_CLIENT_SECRET=${VAULTWARDEN_OIDC_SECRET}
+      - SSO_SCOPES=openid profile email offline_access
+      - 'SSO_MASTER_PASSWORD_POLICY={"minComplexity":3,"minLength":14,"requireLower":false,"requireUpper":false,"requireNumbers":false,"requireSpecial":false}'
+      - ADMIN_TOKEN=${VAULTWARDEN_ADMIN_TOKEN} # argon2 hash; /admin also needs an Authentik admin login
       - SHOW_PASSWORD_HINT=false
       - IP_HEADER=X-Forwarded-For
       - LOGIN_RATELIMIT_MAX_BURST=5
       - TZ=Asia/Colombo
+    extra_hosts:
+      - "auth.lab:172.18.0.10" # Authentik via the proxy
     volumes:
       - /opt/homelab/vaultwarden/data:/data
+      - /opt/homelab/npm/data/custom_ssl/nibm-root-ca.crt:/etc/ssl/certs/d451f27f.0:ro # trust auth.lab (name = openssl subject hash)
 
   n8n-db:
     <<: *defaults
@@ -395,7 +407,7 @@ services:
 
   forgejo:
     <<: *defaults
-    image: codeberg.org/forgejo/forgejo:17.0.4
+    image: codeberg.org/forgejo/forgejo:17.0.5
     container_name: forgejo
     ports:
       - '3003:3000/tcp'
@@ -519,25 +531,6 @@ services:
     volumes:
       - /opt/homelab/qdrant/storage:/qdrant/storage
       - /opt/homelab/qdrant/snapshots:/qdrant/snapshots
-
-  jellyfin:
-    <<: *defaults
-    image: jellyfin/jellyfin:12.4
-    container_name: jellyfin
-    ports:
-      - '8096:8096/tcp'
-    environment:
-      - TZ=Asia/Colombo
-      - JELLYFIN_PublishedServerUrl=https://jellyfin.lab
-    volumes:
-      - /opt/homelab/jellyfin/config:/config
-      - /opt/homelab/jellyfin/cache:/cache
-      - type: bind
-        source: /mnt/nas_jellyfin
-        target: /media
-        read_only: true
-        bind:
-          propagation: rslave # picks up the NAS automount even if it mounts after the container starts
 
   # Role-based home.lab dashboard (replaces Homepage as the landing page): dashboard/
   dashboard:

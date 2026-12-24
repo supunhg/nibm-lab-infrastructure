@@ -111,7 +111,6 @@ simple docs.lab       http://paperless:8000 200M
 simple metrics.lab    http://beszel:8090
 simple ntfy.lab       http://ntfy:80
 simple qdrant-api.lab http://qdrant:6333 500M   # SDK/API: Qdrant validates the api-key (per-user JWT)
-simple jellyfin.lab   http://jellyfin:8096 100M
 simple status.lab     http://uptime-kuma:3001
 simple pdf.lab        http://stirling-pdf:8080 1024M
 simple tools.lab      http://it-tools:80
@@ -177,7 +176,7 @@ $proxy_headers
 EOF
 } > "$OUT/git.lab.conf"
 
-# ---- vault.lab: open app; /admin behind Authentik (homelab-admins) - Vaultwarden runs with DISABLE_ADMIN_TOKEN ----
+# ---- vault.lab: open app; /admin behind Authentik (homelab-admins) and Vaultwarden's own admin token ----
 { head vault.lab; cat <<EOF
   client_max_body_size 525M;
 $authblocks
