@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Single sign-on for Forgejo (git.lab), homelab-admins only: they become site administrators and owners of nibm-lab there.
+# Students and instructors keep their own Forgejo password. Applied automatically.
+# Authentik makes the client secret itself. Forgejo has it in its login source "NIBM-lab-account"
+# (git.lab > Site administration > Identity & access > Authentication sources).
+version: 1
+metadata:
+  name: homelab-forgejo
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    id: provider-forgejo
+    state: created
+    identifiers: { name: forgejo-oidc }
+    attrs:
+      client_type: confidential
+      client_id: forgejo
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      grant_types: [authorization_code, refresh_token]
+      redirect_uris:
+        - { matching_mode: strict, url: "https://git.lab/user/oauth2/NIBM-lab-account/callback" }
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+  - model: authentik_core.application
+    id: app-forgejo
+    state: created
+    identifiers: { slug: forgejo }
+    attrs:
+      name: Forgejo
+      group: Admin consoles
+      provider: !KeyOf provider-forgejo
+      meta_launch_url: https://git.lab/user/oauth2/NIBM-lab-account
+      meta_description: Git, and the source of the campus wiki
+      policy_engine_mode: any
+  - model: authentik_policies.policybinding
+    state: created
+    identifiers: { target: !KeyOf app-forgejo, group: !Find [authentik_core.group, [name, homelab-admins]], order: 0 }

@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Who may administer this server (dell-node01) over SSH. Everybody has their own account and key; there are no passwords.
+#   sudo lab-admin list
+#   sudo lab-admin add nimal 'ssh-ed25519 AAAA... nimal@pc'    a second key for the same person: run it again
+#   sudo lab-admin remove nimal                                 stops the access, deletes nothing
+set -euo pipefail
+CONF=/etc/ssh/sshd_config.d/00-hardening.conf
+[ "$(id -u)" = 0 ] || { echo "Start it with sudo."; exit 1; }
+allowed() { sed -n 's/^AllowUsers //p' "$CONF"; }
+set_allowed() {
+  cp -p "$CONF" "$CONF.old"
+  sed -i "s/^AllowUsers .*/AllowUsers $1/" "$CONF"
+  if sshd -t; then systemctl reload ssh; rm -f "$CONF.old"; else mv "$CONF.old" "$CONF"; echo "SSH refused the change. Nothing changed."; exit 1; fi
+}
+name_ok() { [[ "$1" =~ ^[a-z][a-z0-9_-]{1,30}$ ]] || { echo "Name: small letters, digits, - and _."; exit 1; }; }
+home_of() { getent passwd "$1" | cut -d: -f6; }
+
+case "${1:-}" in
+  list)
+    for u in $(allowed); do
+      echo "$u"
+      if [ -s "$(home_of "$u")/.ssh/authorized_keys" ]; then
+        ssh-keygen -lf "$(home_of "$u")/.ssh/authorized_keys" | sed 's/^/   key: /'
+      else echo "   no key"; fi
+    done ;;
+
+  add)
+    n=${2:-}; key=${3:-}; name_ok "$n"
+    t=$(mktemp); trap 'rm -f "$t"' EXIT; printf '%s\n' "$key" > "$t"
+    if [ "$(wc -l < "$t")" != 1 ] || ! ssh-keygen -lf "$t" >/dev/null 2>&1 ||
+       ! grep -qE '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp[0-9]+|sk-ssh-ed25519@openssh.com) ' "$t"; then
+      echo "That is not a public key. It is one line that starts with ssh-ed25519 (the file that ends in .pub)."; exit 1
+    fi
+    if id "$n" >/dev/null 2>&1; then
+      [ "$(id -u "$n")" -ge 1000 ] || { echo "$n is a system account."; exit 1; }
+    else useradd -m -s /bin/bash "$n"; fi
+    usermod -aG sudo,docker "$n"
+    echo "$n ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/.$n.new"; chmod 440 "/etc/sudoers.d/.$n.new"
+    visudo -cqf "/etc/sudoers.d/.$n.new"; mv "/etc/sudoers.d/.$n.new" "/etc/sudoers.d/$n"
+    h=$(home_of "$n"); g=$(id -gn "$n")
+    install -d -m 700 -o "$n" -g "$g" "$h/.ssh"; touch "$h/.ssh/authorized_keys"
+    grep -qxF "$key" "$h/.ssh/authorized_keys" || printf '%s\n' "$key" >> "$h/.ssh/authorized_keys"
+    chown "$n:$g" "$h/.ssh/authorized_keys"; chmod 600 "$h/.ssh/authorized_keys"
+    a=$(allowed); case " $a " in *" $n "*) ;; *) set_allowed "$a $n" ;; esac
+    echo "Done. $n can sign in with that key: ssh $n@192.168.1.10" ;;
+
+  remove)
+    n=${2:-}; name_ok "$n"; a=$(allowed)
+    case " $a " in *" $n "*) ;; *) echo "$n has no access."; exit 1 ;; esac
+    rest=$(echo "$a" | tr ' ' '\n' | grep -vx "$n" | tr '\n' ' ' | sed 's/ $//') || true
+    ok=0; for u in $rest; do if [ -s "$(home_of "$u")/.ssh/authorized_keys" ]; then ok=1; fi; done
+    [ "$ok" = 1 ] || { echo "$n is the last person with a key. Add the next one first."; exit 1; }
+    set_allowed "$rest"
+    rm -f "/etc/sudoers.d/$n"
+    gpasswd -d "$n" sudo >/dev/null 2>&1 || true
+    gpasswd -d "$n" docker >/dev/null 2>&1 || true
+    pkill -KILL -u "$n" -f sshd 2>/dev/null || true
+    echo "Done. $n cannot sign in any more. Files and services of $n are untouched." ;;
+
+  *) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

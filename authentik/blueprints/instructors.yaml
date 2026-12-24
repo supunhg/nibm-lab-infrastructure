@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Instructors: join through an invitation link, no approval needed. Applied automatically;
+# manual: docker exec authentik-worker ak apply_blueprint /blueprints/custom/instructors.yaml
+# Make a link: auth.lab > Admin interface > Directory > Invitations > Create, flow "Instructor registration".
+# Gives: home.lab (instructor view), vault.lab (only what the vault's owners share), forum.lab, sign-up at git.lab.
+version: 1
+metadata:
+  name: homelab-instructors
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+entries:
+  - model: authentik_core.group
+    id: group-instructors
+    state: created # members are managed in Authentik
+    identifiers: { name: instructors }
+
+  # ---------- Registration by invitation ----------
+  - model: authentik_stages_invitation.invitationstage
+    id: stage-invitation
+    identifiers: { name: homelab-instructor-invitation }
+    attrs:
+      continue_flow_without_invitation: false # without a valid link nobody gets past this step
+  - model: authentik_stages_prompt.prompt
+    id: prompt-username
+    identifiers: { name: homelab-instructor-username }
+    attrs: { field_key: username, label: User name, type: username, required: true, placeholder: "e.g. nimal or nimal.p", sub_text: "Small letters, digits and dots. You use it for every lab website.", placeholder_expression: false, order: 0 }
+  - model: authentik_policies_expression.expressionpolicy
+    id: policy-identity
+    identifiers: { name: homelab-instructor-identity }
+    attrs:
+      expression: |
+        # The vault finds people by email address, so one address = one account.
+        import re
+        from authentik.core.models import User
+        data = request.context.get("prompt_data", {})
+        email = (data.get("email") or "").strip()
+        username = (data.get("username") or "").strip()
+        if not re.fullmatch(r"[a-z][a-z0-9.]{2,29}", username):
+            ak_message("User name: 3 to 30 characters, small letters, digits and dots, starting with a letter.")
+            return False
+        if username in {"admin", "administrator", "root", "system", "guest", "test", "support", "nibm"}:
+            ak_message("That user name is reserved. Use your own name.")
+            return False
+        if User.objects.filter(username__iexact=username).exists():
+            ak_message("That user name is already taken.")
+            return False
+        if not email or User.objects.filter(email__iexact=email).exists():
+            ak_message("An account with this email address already exists. Ask the lab administrator for a new password.")
+            return False
+        return True
+  - model: authentik_stages_prompt.promptstage
+    id: stage-prompt
+    identifiers: { name: homelab-instructor-prompt }
+    attrs:
+      fields:
+        - !KeyOf prompt-username
+        - !Find [authentik_stages_prompt.prompt, [name, homelab-enroll-name]]
+        - !Find [authentik_stages_prompt.prompt, [name, homelab-enroll-email]]
+        - !Find [authentik_stages_prompt.prompt, [name, homelab-enroll-password]]
+        - !Find [authentik_stages_prompt.prompt, [name, homelab-enroll-password-repeat]]
+      validation_policies:
+        - !Find [authentik_policies_password.passwordpolicy, [name, homelab-password-policy]]
+        - !KeyOf policy-identity
+  - model: authentik_stages_user_write.userwritestage
+    id: stage-write
+    identifiers: { name: homelab-instructor-write }
+    attrs:
+      user_creation_mode: always_create
+      create_users_as_inactive: false # the invitation is the approval
+      create_users_group: !KeyOf group-instructors
+      user_type: internal
+  - model: authentik_flows.flow
+    id: flow-instructor
+    identifiers: { slug: instructor }
+    attrs:
+      name: Instructor registration
+      title: Create your NIBM lab account
+      designation: enrollment
+      authentication: require_unauthenticated
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow-instructor, stage: !KeyOf stage-invitation }
+    attrs: { order: 5 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow-instructor, stage: !KeyOf stage-prompt }
+    attrs: { order: 10 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow-instructor, stage: !KeyOf stage-write }
+    attrs: { order: 20 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow-instructor, stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]] }
+    attrs: { order: 30 }
+
+  # ---------- What instructors may open ----------
+  - model: authentik_policies.policybinding
+    identifiers: { target: !Find [authentik_core.application, [slug, homepage]], group: !KeyOf group-instructors, order: 2 }
+  - model: authentik_policies.policybinding
+    identifiers: { target: !Find [authentik_core.application, [slug, forum]], group: !KeyOf group-instructors, order: 2 }
+  - model: authentik_policies.policybinding
+    identifiers: { target: !Find [authentik_core.application, [slug, git-signup]], group: !KeyOf group-instructors, order: 2 }
+  - model: authentik_policies.policybinding
+    identifiers: { target: !Find [authentik_core.application, [slug, vaultwarden]], group: !KeyOf group-instructors, order: 1 }

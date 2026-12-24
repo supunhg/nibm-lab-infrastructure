@@ -107,14 +107,12 @@ EOF
 
 # ---- open (app has its own login, or is a public tool) ----
 simple auth.lab       http://authentik-server:9000
-simple docs.lab       http://paperless:8000 200M
 simple metrics.lab    http://beszel:8090
 simple ntfy.lab       http://ntfy:80
 simple qdrant-api.lab http://qdrant:6333 500M   # SDK/API: Qdrant validates the api-key (per-user JWT)
 simple status.lab     http://uptime-kuma:3001
 simple pdf.lab        http://stirling-pdf:8080 1024M
 simple tools.lab      http://it-tools:80
-simple draw.lab       http://excalidraw:80
 simple speed.lab      http://speedtest-tracker:80
 simple n8n.lab        http://n8n:5678 64M
 simple onlynas.lab    http://192.168.1.20:5000 4096M   # Synology DSM
@@ -251,33 +249,50 @@ $proxy_headers
 EOF
 } > "$OUT/qdrant.lab.conf"
 
-# ---- home.lab: one URL, two dashboards; the Authentik groups header picks the instance ----
+# ---- home.lab: one URL, three dashboards; the Authentik groups header picks the instance ----
 # map (not if/set) because rewrite-phase directives run before auth_request fills $authentik_groups.
 { cat <<'EOF'
 map $authentik_groups $homepage_upstream {
-  "~(^|\|)homelab-admins(\||$)" http://homepage:3000;
-  default                       http://homepage-student:3000;
+  "~(^|\|)homelab-admins(\||$)" http://dashboard:80;
+  "~(^|\|)instructors(\||$)"    http://dashboard:8081;
+  default                       http://dashboard:8080;
 }
 
 EOF
 head home.lab; cat <<EOF
 $authblocks
 
-  # guides rendered by scripts/render-guides.py (any member / admins only)
+  # student guide: scripts/render-guides.py. Wiki (admins only) and instructor guide (any member): wiki-site/build.py in campus-ad
   location = /guide {
 $authreq
     default_type text/html;
     alias /data/nginx/custom/guides/student.html;
   }
-  location = /admin-guide {
+  location = /instructor-guide {
+$authreq
+    default_type text/html;
+    alias /data/nginx/custom/wiki/instructor-guide.html;
+  }
+  # one-file copy of the wiki: only DC01 may fetch it without sign-in, for the day this server is down
+  location = /wiki-offline.html {
+    allow 192.168.1.11;
+    deny all;
+    default_type text/html;
+    alias /data/nginx/custom/wiki/campus-wiki-offline.html;
+  }
+  location = /admin-guide { return 302 /wiki/; }
+  location = /wiki { return 302 /wiki/; }
+  location ^~ /wiki/ {
 $authreq
     auth_request_set \$authentik_groups \$upstream_http_x_authentik_groups;
     access_by_lua_block {
       local g = ngx.var.authentik_groups or ""
       if not ("|" .. g .. "|"):find("|homelab-admins|", 1, true) then return ngx.exit(403) end
     }
-    default_type text/html;
-    alias /data/nginx/custom/guides/admin.html;
+    add_header Cache-Control "no-cache" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" always;
+    alias /data/nginx/custom/wiki/;
+    index index.html;
   }
 
   location / {

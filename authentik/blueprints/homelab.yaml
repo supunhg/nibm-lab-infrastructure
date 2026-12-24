@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
 # NIBM Homelab identity (Authentik). Applied automatically; manual: docker exec authentik-worker ak apply_blueprint /blueprints/custom/homelab.yaml
-# Groups:  homelab-admins (everything) · students (self-registered, student dashboard)
+# Groups:  homelab-admins (everything) · students (self-registered, student dashboard) · instructors (by invitation, see instructors.yaml)
 #          qdrant-readers (read all) · qdrant-users (per-collection grants via attribute qdrant_collections)
 #          qdrant-managers (full Qdrant control) · qdrant-pending (asked for access, awaiting admin)
 version: 1
@@ -544,11 +544,16 @@ entries:
     identifiers: { name: ntfy-json }
     attrs:
       expression: |
+        from authentik.core.models import User
         user = notification.event.context.get("model", {})
+        # Students wait for approval. Instructors come through an invitation and are active at once.
+        active = User.objects.filter(pk=user.get("pk"), is_active=True).exists()
+        name = user.get("name", "New user")
         return {
             "topic": "homelab-auth",
-            "title": "Account awaiting approval",
-            "message": f"{user.get('name', 'New user')} registered. Approve at https://auth.lab/if/admin/#/identity/users",
+            "title": "New account" if active else "Account awaiting approval",
+            "message": f"{name} has a lab account now. Nothing to approve." if active
+                else f"{name} registered. Approve at https://auth.lab/if/admin/#/identity/users",
             "tags": ["bust_in_silhouette"],
             "priority": 4,
         }

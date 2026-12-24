@@ -1,6 +1,6 @@
 #!/bin/sh
-# dashboard-stats: writes status-admin.json (host telemetry + all services) and
-# status-student.json (student services only) every $INTERVAL seconds.
+# dashboard-stats: writes status-admin.json (host telemetry + all services), status-student.json
+# and status-instructor.json (their services only) every $INTERVAL seconds.
 # Needs: host /proc mounted read-only at /host/proc, and the homelab_default network
 # for container-name resolution. No Docker socket.
 set -u
@@ -8,7 +8,7 @@ OUT=${OUT:-/out}
 INTERVAL=${INTERVAL:-15}
 P=/host/proc
 
-# id host port scope(a=admin only, s=admin+student)
+# id host port scope(a=admin only, i=admin+instructor, s=admin+instructor+student)
 SERVICES='
 authentik   authentik-server    9000  a
 npm         nginx-proxy-manager 81    a
@@ -27,7 +27,8 @@ qdranttoken qdrant              6333  s
 forum       flarum              8000  s
 minecraft   crafty_controller   25565 a
 crafty      crafty_controller   8443  a
-vault       vaultwarden         80    a
+vault       vaultwarden         80    i
+wiki        nginx-proxy-manager 443   a
 speed       speedtest-tracker   80    s
 tools       it-tools            80    s
 dozzle      dozzle              8080  a
@@ -50,7 +51,7 @@ while :; do
   load=$(awk '{printf "\"%s\",\"%s\",\"%s\"", $1, $2, $3}' "$P/loadavg")
   zt=$(awk 'NR>1 && $1 ~ /^zt/ {print $1; exit}' "$P/1/net/route")
 
-  svc_a=""; svc_s=""
+  svc_a=""; svc_s=""; svc_i=""
   echo "$SERVICES" | while read -r id host port scope; do
     [ -n "$id" ] || continue
     if nc -z -w 3 "$host" "$port" 2>/dev/null; then v=1; else v=0; fi
@@ -59,11 +60,14 @@ while :; do
 
   svc_a=$(awk '{printf "%s\"%s\":%s", (NR>1?",":""), $1, $2}' "$OUT/.probe")
   svc_s=$(awk '$3=="s"{printf "%s\"%s\":%s", (n++?",":""), $1, $2}' "$OUT/.probe")
+  svc_i=$(awk '$3!="a"{printf "%s\"%s\":%s", (n++?",":""), $1, $2}' "$OUT/.probe")
   now=$(date +%s)
 
   printf '{"t":%s,"host":{"cpu":%s,"mem":%s,"disk":%s,"uptime":%s,"load":[%s],"zt":"%s"},"svc":{%s}}\n' \
     "$now" "$cpu" "$mem" "$disk" "$up" "$load" "$zt" "$svc_a" > "$OUT/.status-admin.json"
   printf '{"t":%s,"svc":{%s}}\n' "$now" "$svc_s" > "$OUT/.status-student.json"
+  printf '{"t":%s,"svc":{%s}}\n' "$now" "$svc_i" > "$OUT/.status-instructor.json"
   mv -f "$OUT/.status-admin.json" "$OUT/status-admin.json"
   mv -f "$OUT/.status-student.json" "$OUT/status-student.json"
+  mv -f "$OUT/.status-instructor.json" "$OUT/status-instructor.json"
 done
