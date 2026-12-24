@@ -52,8 +52,8 @@ case "${1:-}" in
     [ "$ok" = 1 ] || { echo "$n is the last person with a key. Add the next one first."; exit 1; }
     set_allowed "$rest"
     rm -f "/etc/sudoers.d/$n"
-    gpasswd -d "$n" sudo >/dev/null 2>&1 || true
-    gpasswd -d "$n" docker >/dev/null 2>&1 || true
+    for g in sudo docker lxd adm; do gpasswd -d "$n" "$g" >/dev/null 2>&1 || true; done   # docker and lxd are as good as root
+    passwd -l "$n" >/dev/null                                                             # the console in ESXi asks for the password
     pkill -KILL -u "$n" -f sshd 2>/dev/null || true
     echo "Done. $n cannot sign in any more. Files and services of $n are untouched." ;;
 
