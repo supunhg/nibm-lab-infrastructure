@@ -23,9 +23,9 @@ The lab gives you free tools for coursework and projects: a forum, Git hosting, 
 |---|---|
 | Header | search box, weather, clock |
 | **Study & Create** | Forum · Forgejo · Excalidraw · Paperless |
-| **Tools** | Vaultwarden · IT-Tools · Stirling PDF · n8n |
+| **Tools** | IT-Tools · Stirling PDF · n8n |
 | **Research & AI** | Qdrant dashboard · *Qdrant API key* (your key, or request access) |
-| **Media & Network** | Jellyfin · Speedtest |
+| **Network** | Speedtest |
 | **Account** | *Student Guide* (this page) · *My account* (change password, add 2-factor) · *Sign out* |
 
 A green dot means the service is up.
@@ -49,13 +49,10 @@ No account. Drawings are stored **in your browser only** — use *Menu → Expor
 ### Paperless — https://docs.lab
 Scan or upload PDFs/images; text becomes searchable. Ask the lab admin for an account (username = index number). You only see your own documents.
 
-### Vaultwarden — https://vault.lab
-Password manager that works with the official Bitwarden apps and browser extension (server URL `https://vault.lab`). Ask the admin for an invite, then **Create account** with the invited email. **Nobody can recover your master password** — write it down somewhere safe.
-
 ### IT-Tools — https://tools.lab · Stirling PDF — https://pdf.lab
 No account. Encoders, generators, converters; merge/split/convert/sign PDFs. Files are processed and not kept.
 
-### n8n — https://n8n.lab · Jellyfin — https://jellyfin.lab
+### n8n — https://n8n.lab
 Accounts on request from the lab admin.
 
 ### Speedtest — https://speed.lab

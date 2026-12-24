@@ -26,12 +26,14 @@ entries:
   # ---------- Groups ----------
   - model: authentik_core.group
     id: group-admins
+    state: created # members are managed in Authentik; without this, applying the file removes every other admin
     identifiers: { name: homelab-admins }
     attrs:
       users:
         - !Find [authentik_core.user, [username, akadmin]]
         - !KeyOf user-supun
   - model: authentik_core.group
+    state: created # members are managed in Authentik; without this, applying the file removes every other admin
     identifiers: { name: authentik Admins } # superusers: Authentik admin UI
     attrs:
       users:

@@ -12,7 +12,8 @@
 | Service | URL | ZeroTier | Purpose |
 |---|---|---|---|
 | Authentik 2026.8.5 | https://auth.lab | :9100 | SSO, self-registration with admin approval, forward-auth for qdrant.lab + logs.lab |
-| Forgejo 17.0.1 | https://git.lab (SSH :2222) | :3003 | Git for staff/students. Self-registration, admin must activate (`REGISTER_MANUAL_CONFIRM`), sign-in required to view, repos private by default |
+| Vaultwarden 1.38.0 | https://vault.lab | none | Passwords of the lab admins. Sign-in only through Authentik (`homelab-admins`); no direct port on purpose |
+| Forgejo 17.0.5 | https://git.lab (SSH :2222) | :3003 | Git for staff/students. Self-registration, admin must activate (`REGISTER_MANUAL_CONFIRM`), sign-in required to view, repos private by default |
 | Paperless-ngx 3.4.1 | https://docs.lab | :8010 | Document archive + OCR. Drop files into `/opt/homelab/paperless/consume` (subfolders become tags) |
 | Beszel 0.21.1 | https://metrics.lab | :8092 | Host/container metrics history (agent over unix socket) |
 | Dozzle 10.7.4 | https://logs.lab | — | Live container logs, `homelab-admins` only (no direct port by design) |
@@ -25,7 +26,7 @@ One URL, two Homepage instances, chosen after Authentik login by the `X-authenti
 | Group | Sees | Instance |
 |---|---|---|
 | `homelab-admins` | everything (Workspace + Operations tabs, server stats) | `homepage` (also direct :3002 for ZeroTier/admin IP) |
-| `students` | Forum, Forgejo, Excalidraw, Paperless, Vaultwarden, IT-Tools, Stirling PDF, n8n, Jellyfin, Speedtest | `homepage-student` (no port, no Docker socket) |
+| `students` | Forum, Forgejo, Excalidraw, Paperless, IT-Tools, Stirling PDF, n8n, Speedtest | `homepage-student` (no port, no Docker socket) |
 | no group | denied | — |
 
 - Self-registrations land in `students` (inactive until an admin activates them).

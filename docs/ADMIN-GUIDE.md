@@ -16,7 +16,7 @@ Campus LAN ──► Sophos ──► Dell PowerEdge (ESXi 192.168.1.5)
                                  ├─ Authentik            ── one NIBM lab account per person, groups, approvals
                                  ├─ AdGuard Home :53      ── resolves *.lab for campus devices
                                  └─ 30+ apps in Docker    ── data in /opt/homelab/<app>
-Synology NAS 192.168.1.20  ◄── nightly encrypted backups, Jellyfin media
+Synology NAS 192.168.1.20  ◄── nightly encrypted backups
 ```
 
 Three ideas run everything:
@@ -35,9 +35,8 @@ Three ideas run everything:
 | https://forum.lab | Student forum (Flarum) | lab members only | lab account, then forum account (same username) |
 | https://git.lab | Git hosting (Forgejo) | anyone on campus can reach it; sign-up needs a lab account | Forgejo account (same username) |
 | https://docs.lab | Document archive with OCR (Paperless-ngx) | users you create | Paperless account |
-| https://vault.lab | Password manager (Vaultwarden, Bitwarden-compatible) | invited users | own vault |
+| https://vault.lab | Passwords of the lab admins (Vaultwarden, works with the Bitwarden apps) | **admins** | lab admin, then your own master password |
 | https://n8n.lab | Workflow automation | invited users | n8n account |
-| https://jellyfin.lab | Media streaming | users you create | Jellyfin account |
 | https://pdf.lab · https://tools.lab · https://draw.lab | Stirling PDF · IT-Tools · Excalidraw | anyone on campus | none (stateless) |
 | https://speed.lab | Internet speed history | anyone (view); admin for settings | admin login |
 | https://qdrant.lab | Vector DB dashboard + personal API key page | members (access per grant, §6) | lab account |
@@ -46,7 +45,7 @@ Three ideas run everything:
 | https://proxy.lab | Nginx Proxy Manager (certificates, legacy) | **admins** | lab admin, then NPM |
 | https://dns.lab | AdGuard Home (DNS, `.lab` names, blocking) | **admins** | lab admin, then AdGuard |
 | https://crafty.lab | Minecraft server manager | **admins** | lab admin, then Crafty |
-| https://vault.lab/admin | Vaultwarden admin (invites) | **admins** | lab admin only |
+| https://vault.lab/admin | Vaultwarden admin (delete an account, diagnostics) | **admins** | lab admin, then the admin token (§8) |
 | https://logs.lab | Live container logs (Dozzle) | **admins** | lab admin |
 | https://status.lab | Uptime monitoring (public page: `/status/services`) | anyone (admin login for settings) | Kuma login |
 | https://metrics.lab | CPU/RAM/disk history (Beszel) | admins | Beszel login |
@@ -63,12 +62,12 @@ Direct ports (`http://10.147.17.10:<port>`) work **only** over ZeroTier or from 
 
 ### The admin dashboard (https://home.lab, signed in as an admin)
 - **Header:** server CPU/RAM/disk/uptime, weather, web search, clock.
-- **Workspace tab:** every user-facing app, quick links, and **Account**: *Approve users* · *Qdrant requests* · *Vault invites* · *Admin Guide* · *Sign out*.
+- **Workspace tab:** every user-facing app, quick links, and **Account**: *Approve users* · *Qdrant requests* · *Admin Guide* · *Sign out*.
 - **Operations tab:** infrastructure (ESXi, Portainer, Uptime Kuma with live up/down counts, NPM, AdGuard, MeshCentral), identity & ops tools (Authentik, Beszel, Dozzle, ntfy), and ZeroTier direct links.
 - Green dot = container running. ↻ (bottom-right) = refresh after configuration changes.
 
 ### The student dashboard (what students see)
-Study & Create (Forum, Forgejo, Excalidraw, Paperless) · Tools (Vaultwarden, IT-Tools, Stirling PDF, n8n) · Research & AI (Qdrant, *Qdrant API key*) · Media & Network (Jellyfin, Speedtest) · Account (Student Guide, My account, Sign out). Use *Sign out* then sign in as a test student to preview it.
+Study & Create (Forum, Forgejo, Excalidraw, Paperless) · Tools (IT-Tools, Stirling PDF, n8n) · Research & AI (Qdrant, *Qdrant API key*) · Network (Speedtest) · Account (Student Guide, My account, Sign out). Use *Sign out* then sign in as a test student to preview it.
 
 ### Authentik admin (https://auth.lab/if/admin/)
 - **Directory → Users:** people; filter *Inactive* for pending registrations.
@@ -116,10 +115,9 @@ Use **the index number as username** everywhere so people are traceable.
 
 | App | Steps |
 |---|---|
-| Vaultwarden | https://vault.lab/admin → *Users → Invite user* → their email. Tell them: vault.lab → *Create account* with that email. Master passwords cannot be recovered — by anyone |
+| Vaultwarden (admins only) | Nothing to create: the first sign-in of a `homelab-admins` member makes the vault. Then share the passwords with them (§8) |
 | Paperless | docs.lab (admin) → *Settings → Users & Groups → Add user* → username = index number → group **students** (own documents only) |
 | n8n | n8n.lab → *Settings → Users → Invite* → copy the invite link to them |
-| Jellyfin | jellyfin.lab → *Dashboard → Users → +* |
 
 ### 5.5 Creating an account yourself (staff, guests, or a student who can't self-register)
 *Directory → Users → Create* → username (index number for students), name, email → **Create** → **Set password** or **Create recovery link** (one-time, 60 min) → *Groups → Add to existing group*.
@@ -166,14 +164,13 @@ Then remove them from `qdrant-pending` and tell them to sign out/in. Their key a
 | Forum | forum.lab → avatar → *Administration* | Categories (*Tags*), permissions, appearance. Email is not configured — accounts are confirmed by the sync job instead |
 | Forgejo | git.lab → avatar → *Site administration* | Users, organisations, repos. Repos are private by default; sign-in needed to browse. Org `nibm-lab` holds the lab docs |
 | Paperless | docs.lab → *Settings* | Users/groups, mail rules, OCR. Drop files into the consume folder **(server)** `/opt/homelab/paperless/consume` |
-| Vaultwarden | vault.lab/admin | Invite, delete, deauthorise sessions, diagnostics |
+| Vaultwarden | vault.lab/admin | Delete an account (forgotten master password), sign out sessions, diagnostics |
 | Speedtest | speed.lab/admin | Schedule (every 6 h), thresholds |
 | Uptime Kuma | status.lab | Add monitors, maintenance windows, status page `services` |
 | Portainer | portainer.lab | Restart/stop containers, view logs, console. Don't edit stacks here — the compose file is the source of truth (§15) |
 | AdGuard | dns.lab | *Filters → DNS rewrites* = the `.lab` names; query log; blocklists |
 | Crafty | crafty.lab | Minecraft server start/stop/backups (campus world `NIBM2_0`) |
 | MeshCentral | mesh.lab | Remote desktop to enrolled lab PCs |
-| Jellyfin | jellyfin.lab → *Dashboard* | Media from the NAS share `JellyfinMedia` |
 
 ---
 
@@ -184,11 +181,20 @@ Then remove them from `qdrant-pending` and tell them to sign out/in. Their key a
 | `supun` (Authentik, daily admin) | auth.lab/if/user → *Change password*; **add TOTP** under *MFA devices* |
 | `akadmin` (break-glass) | bootstrap password in the server `.env`; keep offline, change when logged in as akadmin |
 | Forgejo `supun` · Paperless `admin` · Beszel · ntfy `admin` · Speedtest admin | generated passwords in the server `.env` (`FORGEJO_ADMIN_PASSWORD`, `PAPERLESS_ADMIN_PASSWORD`, `BESZEL_ADMIN_PASSWORD`, `NTFY_ADMIN_PASSWORD`, `SPEEDTEST_ADMIN_PASSWORD`). Read once **(server)**, then change in the app and store in Vaultwarden |
-| Portainer · NPM · AdGuard · Uptime Kuma · Crafty · MeshCentral · Jellyfin `admin` · n8n owner · Vaultwarden | set during the original build; change in each app's profile/settings |
+| Portainer · NPM · AdGuard · Uptime Kuma · Crafty · MeshCentral · n8n owner · Vaultwarden | set during the original build; change in each app's profile/settings |
 | Server SSH | key-only (§15) |
 | ESXi `root` · Synology DSM · ZeroTier Central · Cloudflare | outside the VM — keep them in the institute's password manager |
 
-Rule: every admin password lives in **Vaultwarden** (an organisation shared by the IT staff), never in a document or chat.
+Rule: every admin password lives in **Vaultwarden** (the organisation *NIBM Homelab*, shared by the lab admins), never in a document or chat.
+
+**Vaultwarden, how it works**
+- Only members of `homelab-admins` get in. Open https://vault.lab, type your lab email, *Use single sign-on*. If it asks for an SSO identifier, type `nibm`.
+- The first time you choose a **master password** (14 characters or more). Nobody can recover it. Write it down and seal it.
+- **New admin:** add them to `homelab-admins`, let them sign in once, then *Admin Console → NIBM Homelab → Members → Invite*, and *Confirm* them. **Leaving:** remove them from the group **and** from the organisation, then change the passwords they knew.
+- **Phone and browser:** Bitwarden app, *Self-hosted*, server URL `https://vault.lab`. The device must trust the NIBM certificate (`http://home.lab/nibm-ca.crt`).
+- **Admin token** for `/admin`: `sudo cat /root/.vaultwarden-admin-token` **(server)**.
+- **Authentik is down:** in `docker-compose.yml` set `SSO_ONLY=false`, then `sudo docker compose up -d --no-deps vaultwarden`: email and master password work again. Set it back afterwards.
+- **The vault runs on the server it protects.** Keep these also on paper, sealed: your master password, ESXi `root`, the server's SSH key, `akadmin`, and the backup password (§11).
 
 ---
 
@@ -218,7 +224,7 @@ The phone must be on campus Wi-Fi or ZeroTier.
 ## 11. Backups and restore
 
 - **What:** every database (consistent dumps), all app data and configs, Qdrant snapshot, firewall/SSH/system config, ZeroTier identity.
-- **Where / when:** nightly 02:30, encrypted (restic) to the Synology `JellyfinMedia/.homelab-backups`; 7 daily, 4 weekly, 6 monthly; integrity check every Sunday.
+- **Where / when:** nightly 02:30, encrypted (restic) to the Synology `JellyfinMedia/.homelab-backups` (Jellyfin itself is gone since 2026-12-24; **do not delete that share**); 7 daily, 4 weekly, 6 monthly; integrity check every Sunday.
 - **Watch:** *Nightly Backup* in Uptime Kuma; failures alert `homelab-alerts`.
 - **Restore (server):** `sudo systemctl stop`/`docker compose stop <app>` → `restic restore` the folder or `_dumps/<db>` → start → verify. Full commands: `README.md` in the `homelab-admin` repo. The restic password is `/root/.restic-password` — **copy it into the institute password manager**; without it backups are unreadable.
 
@@ -275,10 +281,10 @@ The phone must be on campus Wi-Fi or ZeroTier.
 | Item | Why | How |
 |---|---|---|
 | Internal certificate authority | removes browser warnings; prerequisite for single sign-on | `sudo pki-issue --force` **(server)**, then distribute `http://auth.lab/nibm-ca.crt` to lab PCs (Group Policy / MDM) |
-| SSO for Forgejo, Paperless, Vaultwarden, forum | removes the separate app passwords | after the CA: OIDC providers in Authentik (blueprint) + app settings |
+| SSO for Forgejo, Paperless, forum | removes the separate app passwords | after the CA: OIDC providers in Authentik (blueprint) + app settings |
 | Dedicated NAS backup share + off-site copy | backups currently share the media share and sit in the same building | create `HomelabBackups` on the NAS; add a second restic repository (cloud or another site) |
 | Rotate legacy DB passwords (n8n, forum) | they were once in a plaintext file | `ALTER USER` + `.env` **(server)** |
-| SMTP (campus mail relay) | password-reset emails, invitations | set SMTP in Authentik, Vaultwarden, Forgejo, forum, Paperless |
+| SMTP (campus mail relay) | password-reset emails, invitations | set SMTP in Authentik, Forgejo, forum, Paperless |
 
 ---
 

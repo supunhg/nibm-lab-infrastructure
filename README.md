@@ -28,7 +28,7 @@ flowchart LR
   A -->|per-user JWT| P
   P --> H[Homepage<br/>admin / student]
   P --> Q[Qdrant]
-  P --> F[Flarum · Forgejo · Paperless<br/>Vaultwarden · n8n · Jellyfin · tools]
+  P --> F[Flarum · Forgejo · Paperless<br/>Vaultwarden · n8n · tools]
   P --> C[Admin consoles<br/>Portainer · NPM · AdGuard · Crafty]
   S[lab-account-sync] -->|activate / suspend| F
   A --> S
@@ -43,7 +43,7 @@ flowchart LR
 | Virtualisation & OS | VMware ESXi · Ubuntu 24.04 LTS · LVM · Docker |
 | Network | AdGuard Home (split-horizon `*.lab`) · Nginx Proxy Manager / OpenResty · ZeroTier · Cloudflare Tunnel · iptables (`DOCKER-USER`) · fail2ban |
 | Identity | Authentik (blueprints, enrollment + approval, forward-auth, expression policies, custom scope mappings) |
-| Apps | Flarum · Forgejo · Paperless-ngx · Vaultwarden · n8n · Jellyfin · Qdrant · Stirling-PDF · IT-Tools · Excalidraw · MeshCentral · Crafty |
+| Apps | Flarum · Forgejo · Paperless-ngx · Vaultwarden · n8n · Qdrant · Stirling-PDF · IT-Tools · Excalidraw · MeshCentral · Crafty |
 | Observability | Uptime Kuma · Beszel · Dozzle · Diun · ntfy · Speedtest Tracker |
 | Data protection | restic (encrypted, deduplicated) → Synology · DB dumps · Qdrant snapshots |
 

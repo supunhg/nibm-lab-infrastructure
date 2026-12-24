@@ -7,3 +7,4 @@
 - 2026-12-24 MeshCentral rebuild guide, single sign-on as a blueprint; rebuild tested from this repo in a throwaway container, without Authentik (Claude)
 - 2026-12-24 mesh.lab runs our own fork (supunhg/MeshCentral, 1.3.3): new look, phone layout, no internet needed at start; Web-RDP and Web-VNC links off (Claude)
 - 2026-12-24 security updates: Authentik 2026.8.7 (critical), Portainer 2.45.6 (critical), n8n 3.7.5, Forgejo 17.0.4, Dozzle 11.6.6, NPM 2.17.1, AdGuard Home 1.0.3, Crafty 4.11.2; versions in docker-compose.yml brought in line with the live server; the proxy now starts without internet (Claude)
+- 2026-12-24 Vaultwarden 1.38.0 for the lab admins only: single sign-on as a blueprint, no host port, admin token; Jellyfin removed; Forgejo 17.0.5; homelab.yaml no longer resets the members of the admin groups (Claude)

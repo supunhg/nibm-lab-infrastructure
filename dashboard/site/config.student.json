@@ -63,14 +63,6 @@
           "desc": "Ask, share, discuss",
           "href": "https://forum.lab",
           "accent": "#e7672e"
-        },
-        {
-          "id": "jellyfin",
-          "glyph": "JF",
-          "name": "Jellyfin",
-          "desc": "Media streaming",
-          "href": "https://jellyfin.lab",
-          "accent": "#aa5cc3"
         }
       ]
     },
